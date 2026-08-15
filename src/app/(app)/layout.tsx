@@ -60,7 +60,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="h-screen bg-paper text-ink font-serif flex overflow-hidden">
 
-      {/* Mobile top bar - only visible below lg */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-line flex items-center justify-between px-4 z-30">
         <Link href="/search" className="flex items-center gap-2">
           <BugIcon className="w-5 h-5 text-stamp" />
@@ -78,7 +77,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      {/* Mobile backdrop - closes drawer on tap outside */}
       {mobileOpen && (
         <div
           className="lg:hidden fixed inset-0 bg-ink/30 z-40"
@@ -86,7 +84,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Sidebar - fixed drawer on mobile, static column on lg+ */}
       <aside
         className={`
           fixed lg:static top-0 left-0 h-full w-[240px]
@@ -108,7 +105,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
 
-          {/* Close button - mobile only */}
           <button
             onClick={() => setMobileOpen(false)}
             className="lg:hidden p-1 text-ink-soft"
@@ -133,6 +129,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={href}
                   href={href}
+                  prefetch={false}
                   className={`relative flex items-center gap-3 px-3 py-3 rounded-sm font-mono text-[10px] uppercase tracking-[0.08em] transition-all ${
                     active ? 'bg-ink text-paper' : 'text-ink hover:bg-paper'
                   }`}
