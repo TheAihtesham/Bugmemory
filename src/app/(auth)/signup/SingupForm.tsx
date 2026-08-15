@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { BugIcon } from '@/components/icons'
 
-export default function SignupPage() {
+export default function SignupForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
 

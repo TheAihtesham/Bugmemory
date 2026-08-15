@@ -82,13 +82,13 @@ export default function LibraryPage() {
 
   useEffect(() => {
     fetch('/api/bugs/list')
-      .then((res) => res.json())
-      .then((data) => {
+      .then((res) => res.json().then((data) => ({ status: res.status, data })))
+      .then(({ status, data }) => {
+        if (status === 401) {
+          window.location.href = '/login'
+          return
+        }
         setBugs(data.bugs || [])
-        setLoading(false)
-      })
-      .catch(() => {
-        setBugs([])
         setLoading(false)
       })
   }, [])
@@ -304,10 +304,9 @@ export default function LibraryPage() {
                     className={`
                       font-mono text-[9px] uppercase tracking-[0.12em]
                       px-3 py-2 border transition-all
-                      ${
-                        projectFilter === project
-                          ? 'bg-ink text-paper border-ink rotate-[-1deg]'
-                          : 'bg-white border-line text-ink-soft hover:border-ink hover:text-ink'
+                      ${projectFilter === project
+                        ? 'bg-ink text-paper border-ink rotate-[-1deg]'
+                        : 'bg-white border-line text-ink-soft hover:border-ink hover:text-ink'
                       }
                     `}
                   >
@@ -409,14 +408,13 @@ export default function LibraryPage() {
                       hover:-translate-y-1
                       hover:shadow-[5px_7px_0_rgba(30,28,24,0.08)]
                       transition-all
-                      ${
-                        index % 4 === 0
-                          ? 'rotate-[-0.7deg]'
-                          : index % 4 === 1
-                            ? 'rotate-[0.5deg]'
-                            : index % 4 === 2
-                              ? 'rotate-[0.25deg]'
-                              : 'rotate-[-0.4deg]'
+                      ${index % 4 === 0
+                        ? 'rotate-[-0.7deg]'
+                        : index % 4 === 1
+                          ? 'rotate-[0.5deg]'
+                          : index % 4 === 2
+                            ? 'rotate-[0.25deg]'
+                            : 'rotate-[-0.4deg]'
                       }
                     `}
                   >
