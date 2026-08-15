@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #FFFFFF;
+  --color-ink: #22252B;
+  --color-ink-soft: #5B5F68;
+  --color-line: #E2DED2;
+  --color-stamp: #A8422E;
+  --color-archive: #2B4A6F;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-serif: "Source Serif 4", serif;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
