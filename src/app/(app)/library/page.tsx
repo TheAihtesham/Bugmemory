@@ -79,6 +79,12 @@ export default function LibraryPage() {
   const [loading, setLoading] = useState(true)
   const [projectFilter, setProjectFilter] = useState('all')
   const [search, setSearch] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editError, setEditError] = useState('')
+  const [editFix, setEditFix] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<{ id: string; text: string; type: 'success' | 'error' } | null>(null)
 
   useEffect(() => {
     fetch('/api/bugs/list')
@@ -92,6 +98,50 @@ export default function LibraryPage() {
         setLoading(false)
       })
   }, [])
+
+  async function handleDelete(id: string) {
+    const res = await fetch(`/api/bugs/${id}`, { method: 'DELETE' })
+
+    if (res.ok) {
+      setBugs((prev) => prev.filter((b) => b.id !== id))
+      setConfirmDeleteId(null)
+    } else {
+      setStatusMsg({ id, text: 'Failed to delete — try again', type: 'error' })
+      setConfirmDeleteId(null)
+      setTimeout(() => setStatusMsg(null), 3000)
+    }
+  }
+
+  function startEdit(bug: Bug) {
+    setEditingId(bug.id)
+    setEditError(bug.error_text)
+    setEditFix(bug.fix_text)
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setEditError('')
+    setEditFix('')
+  }
+
+  async function saveEdit(id: string, project: string | null) {
+    setSavingEdit(true)
+    const res = await fetch(`/api/bugs/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ errorText: editError, fixText: editFix, project }),
+    })
+
+    setSavingEdit(false)
+
+    if (res.ok) {
+      const { bug } = await res.json()
+      setBugs((prev) => prev.map((b) => (b.id === id ? bug : b)))
+      cancelEdit()
+    } else {
+      alert('Failed to save changes')
+    }
+  }
 
   const projects = useMemo(() => {
     return [
@@ -431,16 +481,49 @@ export default function LibraryPage() {
                     )}
 
                     {/* HEADER */}
+                
                     <div className="flex items-center justify-between gap-3 mb-5">
-
                       <span className="font-mono text-[8px] text-ink-soft tracking-[0.18em] uppercase">
                         ENTRY #{String(index + 1).padStart(3, '0')}
                       </span>
 
-                      <span className="border border-archive/50 text-archive px-2 py-1 font-mono text-[7px] uppercase tracking-widest rotate-[-2deg]">
-                        ✓ REMEMBERED
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => startEdit(bug)}
+                          className="font-mono text-[7px] cursor-pointer text-archive uppercase tracking-widest border border-archive/40 px-2 py-1 hover:bg-archive/5 transition"
+                        >
+                          Edit
+                        </button>
 
+                        {confirmDeleteId === bug.id ? (
+                          <div className="flex items-center gap-1">
+                            <span className="font-mono text-[7px] text-ink-soft uppercase">Sure?</span>
+                            <button
+                              onClick={() => handleDelete(bug.id)}
+                              className="font-mono text-[7px] cursor-pointer text-white bg-stamp uppercase tracking-widest px-2 py-1"
+                            >
+                              Yes
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="font-mono text-[7px] cursor-pointer text-ink-soft border border-line uppercase tracking-widest px-2 py-1"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteId(bug.id)}
+                            className="font-mono text-[7px] cursor-pointer text-stamp uppercase tracking-widest border border-stamp/40 px-2 py-1 hover:bg-stamp/5 transition"
+                          >
+                            Delete
+                          </button>
+                        )}
+
+                        <span className="border border-archive/50 text-archive px-2 py-1 font-mono text-[7px] uppercase tracking-widest rotate-[-2deg]">
+                          ✓ REMEMBERED
+                        </span>
+                      </div>
                     </div>
 
                     {/* DATE */}
@@ -449,26 +532,65 @@ export default function LibraryPage() {
                     </div>
 
                     {/* ERROR */}
-                    <div className="font-mono text-[8px] text-stamp uppercase tracking-[0.18em] mb-2">
-                      Error
-                    </div>
+                    {editingId === bug.id ? (
+                      /* EDIT MODE */
+                      <div>
+                        <div className="font-mono text-[8px] text-stamp uppercase tracking-[0.18em] mb-2">
+                          Error
+                        </div>
+                        <textarea
+                          value={editError}
+                          onChange={(e) => setEditError(e.target.value)}
+                          className="w-full min-h-20 bg-[#faf8f1] border border-line p-3 font-mono text-[10px] leading-relaxed text-ink focus:outline-none focus:border-ink"
+                        />
 
-                    <div className="bg-[#faf8f1] border border-line p-3 font-mono text-[10px] leading-relaxed text-ink-soft line-clamp-4">
-                      {bug.error_text}
-                    </div>
+                        <div className="font-mono text-[8px] text-archive uppercase tracking-[0.18em] mb-2 mt-4">
+                          Fix
+                        </div>
+                        <textarea
+                          value={editFix}
+                          onChange={(e) => setEditFix(e.target.value)}
+                          className="w-full min-h-20 border border-line p-3 text-sm leading-relaxed focus:outline-none focus:border-ink"
+                        />
 
-                    {/* FIX */}
-                    <div className="mt-6">
-
-                      <div className="font-mono text-[8px] text-archive uppercase tracking-[0.18em] mb-2">
-                        Fix
+                        <div className="flex gap-2 mt-4">
+                          <button
+                            onClick={() => saveEdit(bug.id, bug.project)}
+                            disabled={savingEdit}
+                            className="bg-ink text-paper cursor-pointer font-mono text-[8px] uppercase tracking-widest px-4 py-2.5 disabled:opacity-50"
+                          >
+                            {savingEdit ? 'Saving...' : 'Save changes'}
+                          </button>
+                          <button
+                            onClick={cancelEdit}
+                            className="border border-line cursor-pointer text-ink-soft font-mono text-[8px] uppercase tracking-widest px-4 py-2.5"
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
+                    ) : (
+                      /* VIEW MODE */
+                      <>
+                        <div className="font-mono text-[8px] text-stamp uppercase tracking-[0.18em] mb-2">
+                          Error
+                        </div>
 
-                      <p className="text-sm leading-relaxed line-clamp-4">
-                        {bug.fix_text}
-                      </p>
+                        <div className="bg-[#faf8f1] border border-line p-3 font-mono text-[10px] leading-relaxed text-ink-soft line-clamp-4">
+                          {bug.error_text}
+                        </div>
 
-                    </div>
+                        <div className="mt-6">
+                          <div className="font-mono text-[8px] text-archive uppercase tracking-[0.18em] mb-2">
+                            Fix
+                          </div>
+
+                          <p className="text-sm leading-relaxed line-clamp-4">
+                            {bug.fix_text}
+                          </p>
+                        </div>
+                      </>
+                    )}
 
                     {/* TAGS */}
                     {bug.tags && bug.tags.length > 0 && (
