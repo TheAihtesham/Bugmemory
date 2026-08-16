@@ -317,17 +317,6 @@ export default async function PublicBugPage({ params }: Props) {
               hard-earned debugging knowledge.
             </p>
 
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 mt-6 bg-ink text-paper font-mono text-[10px] uppercase tracking-[0.12em] px-6 py-3 hover:-translate-y-0.5 transition"
-            >
-              Start your own archive
-              <span>→</span>
-            </Link>
-
-            <div className="font-serif italic text-xs text-stamp mt-5 rotate-[-2deg]">
-              future-you will thank you.
-            </div>
           </section>
 
           {/* FOOTER */}
