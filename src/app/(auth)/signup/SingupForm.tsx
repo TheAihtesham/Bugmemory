@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { BugIcon } from '@/components/icons'
+import { track } from '@vercel/analytics'
 
 export default function SignupForm() {
   const router = useRouter()
@@ -104,15 +105,14 @@ export default function SignupForm() {
       return
     }
 
-    /*
-     * If Supabase email confirmation is enabled,
-     * session will usually be null here.
-     */
     if (!data.session) {
+      track('signup_pending_verification')
       setCreated(true)
       setLoading(false)
       return
     }
+
+    track('signup_completed')
 
     const redirect =
       redirectParam && redirectParam.startsWith('/')

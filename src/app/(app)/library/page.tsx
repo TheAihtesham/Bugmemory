@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import {track} from '@vercel/analytics'
 
 type Bug = {
   id: string
@@ -105,6 +106,7 @@ export default function LibraryPage() {
     if (res.ok) {
       setBugs((prev) => prev.filter((b) => b.id !== id))
       setConfirmDeleteId(null)
+      track('bug_deleted')
     } else {
       setStatusMsg({ id, text: 'Failed to delete — try again', type: 'error' })
       setConfirmDeleteId(null)

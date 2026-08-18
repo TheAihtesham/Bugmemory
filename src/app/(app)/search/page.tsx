@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { track } from '@vercel/analytics'
 
 function BugIcon({ className = '' }: { className?: string }) {
   return (
@@ -145,6 +146,7 @@ export default function SearchPage() {
       setResults(data.results || [])
       setCommunityResults(data.communityResults || [])
       setSearched(true)
+      track('search_performed')
     } catch {
       alert('Something went wrong while searching.')
     } finally {
@@ -181,6 +183,7 @@ export default function SearchPage() {
         setSaveStatus('✓ Filed to your archive')
         setFixText('')
         setProject('')
+        track('bug_saved')
       } else {
         const data = await res.json()
         setSaveStatus('Error: ' + data.error)
@@ -218,7 +221,7 @@ export default function SearchPage() {
       />
 
       <div className="relative z-10">
-       
+
 
         {/* MAIN */}
         <div className="max-w-5xl mx-auto px-6 py-12 sm:py-16">
@@ -478,11 +481,10 @@ export default function SearchPage() {
 
                   {saveStatus && (
                     <div
-                      className={`font-mono text-[9px] ${
-                        saveStatus.startsWith('Error')
-                          ? 'text-stamp'
-                          : 'text-archive'
-                      }`}
+                      className={`font-mono text-[9px] ${saveStatus.startsWith('Error')
+                        ? 'text-stamp'
+                        : 'text-archive'
+                        }`}
                     >
                       {saveStatus}
                     </div>
@@ -520,11 +522,10 @@ export default function SearchPage() {
                 {communityResults.map((r, index) => (
                   <div
                     key={r.id}
-                    className={`relative bg-white border border-line p-5 sm:p-6 shadow-sm ${
-                      index % 2 === 0
-                        ? 'rotate-[0.4deg]'
-                        : 'rotate-[-0.5deg]'
-                    }`}
+                    className={`relative bg-white border border-line p-5 sm:p-6 shadow-sm ${index % 2 === 0
+                      ? 'rotate-[0.4deg]'
+                      : 'rotate-[-0.5deg]'
+                      }`}
                   >
                     {index === 0 && (
                       <div className="absolute -top-3 right-8 font-serif italic text-[11px] text-stamp rotate-3">
